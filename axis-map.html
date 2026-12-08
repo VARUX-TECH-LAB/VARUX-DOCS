@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AXIS Mimari Haritası</title>
+    <title>AXIS Mimari Haritası | v0.2.0-preview</title>
     <style>
       :root {
         color-scheme: dark;
@@ -354,76 +354,72 @@
     </style>
   </head>
   <body>
-<div role="note" style="background:#fff7e0;color:#3a2e00;border-bottom:1px solid #e6c96b;padding:10px 16px;font:14px/1.45 system-ui,sans-serif;text-align:center"><strong>Outdated documentation.</strong> These pages describe internal pre-release builds (v0.4–v0.9) and are being rewritten. The current release is <strong>AXIS v0.1.3 developer preview</strong> (open source, AGPL-3.0, PostgreSQL &amp; MySQL). For accurate installation and usage, see the <a href="https://github.com/VARUX-TECH-LAB/AXIS#readme" style="color:#7a4b00">README</a> and <a href="https://github.com/VARUX-TECH-LAB/AXIS/tree/main/docs" style="color:#7a4b00">repository docs</a>.</div>
-    <main class="page">
+<main class="page">
       <header>
         <div>
           <h1>AXIS Mimari Haritası</h1>
-          <p class="subtitle">
-            Production veritabanı operasyonu çalışmadan önce parse edilir, policy ile değerlendirilir,
-            karar verilir ve kritik adımlar audit evidence zincirine bağlanır.
-          </p>
+          <p class="subtitle">AXIS v0.2.0-preview · Developer Preview. PostgreSQL ve MySQL için deneysel SQL güvenlik proxy’si; yalnız geçici veritabanları ve sentetik veriyle değerlendirin. Üretime hazır değildir.</p>
         </div>
-        <div class="badge">Tek dosya HTML + CSS · Harici bağımlılık yok</div>
+        <div class="badge">AXIS · AGPL-3.0-only</div>
       </header>
 
       <section class="map" aria-label="AXIS mimari haritası">
         <div class="column">
           <div class="section">
-            <h2>Çağıran taraf</h2>
+            <h2>İstemci ve protokol</h2>
             <div class="node">
-              <div class="label"><span class="dot"></span>Uygulama ve servis</div>
-              <p>Backend, worker, internal tool veya script SQL isteğini AXIS'e gönderir.</p>
+              <div class="label"><span class="dot"></span>PostgreSQL istemcisi</div>
+              <p>Simple Query ve Extended Query yolları vardır; PG yürütme kararı Bind aşamasındadır.</p>
             </div>
             <div class="node">
-              <div class="label"><span class="dot"></span>AI agent, yapay zeka aracı</div>
-              <p>Agent kaynaklı write işlemleri ayrı risk sınıfı olarak policy ile değerlendirilebilir.</p>
+              <div class="label"><span class="dot"></span>MySQL istemcisi</div>
+              <p>Ayrı MySQL tap, COM_QUERY ve prepared EXECUTE yollarını işler.</p>
             </div>
             <div class="node failure">
-              <div class="label"><span class="dot"></span>Doğrudan DB kaçışı</div>
-              <p>AXIS'ten geçmeyen write trafiği AXIS tarafından korunmaz; deployment bunu kapatmalıdır.</p>
+              <div class="label"><span class="dot"></span>Doğrudan DB erişimi</div>
+              <p>AXIS dışından gönderilen trafik proxy tarafından korunmaz.</p>
             </div>
           </div>
 
           <div class="section">
-            <h2>Control Plane sınırı</h2>
+            <h2>Katalog sınırı</h2>
             <div class="node">
-              <div class="label"><span class="dot"></span>Browser</div>
-              <p>Operator token veya backend URL görmemelidir.</p>
+              <div class="label"><span class="dot"></span>PG katalog hesabı</div>
+              <p>Enforce için AXIS_PG_CATALOG_URL zorunludur; ayrı catalog-only LOGIN kullanılır.</p>
             </div>
             <div class="node policy">
-              <div class="label"><span class="dot"></span>Sunucu tarafı proxy</div>
-              <p>İzin listesi uygular, token'ı sunucu tarafında ekler ve AXIS backend'e gider.</p>
+              <div class="label"><span class="dot"></span>Gerçek backend oturumu</div>
+              <p>Çözümleme katalog hesabının değil korunan backend oturumunun rol ve search_path kanıtını kullanır.</p>
             </div>
           </div>
         </div>
 
         <div class="core">
           <div class="core-title">
-            <h2>AXIS Kapısı</h2>
-            <div class="status">Execution öncesi policy</div>
+            <h2>AXIS Karar Yolu</h2>
+            <div class="status">Tek PG köprüsü · ortak policy motoru</div>
           </div>
 
           <div class="pipeline">
             <div class="step">
-              <b>1. İsteği doğrula</b>
-              <span>JSON, boyut, rate limit, identity context ve temel alanlar kontrol edilir.</span>
+              <b>1. SQL analizi</b>
+              <span>SQL şekli, hedef ve riskler çıkarılır; belirsizlik güvenli kabul edilmez.</span>
             </div>
             <div class="step">
-              <b>2. Parse et ve sınıflandır</b>
-              <span>SQL operation, target, scope ve risk sinyalleri çıkarılır.</span>
+              <b>2. Etki IR ve katalog</b>
+              <span>Hedef türü, trigger, rule, FK/inheritance ve rutin metadata’sı çözülür.</span>
             </div>
             <div class="step">
-              <b>3. Policy motoru</b>
-              <span>Aktif policy, policy id, version ve SHA-256 ile karar üretir.</span>
+              <b>3. Ortak policy motoru</b>
+              <span>PG hedef/etki projeksiyonları ortak motorla değerlendirilir.</span>
             </div>
             <div class="step">
-              <b>4. Karar</b>
-              <span>ALLOW, BLOCK veya REQUIRE_APPROVAL sonucu response ve evidence'a taşınır.</span>
+              <b>4. Sıkı olan karar</b>
+              <span>Nihai PG kararı eski ve IR nihai kararlarının sıkı olanıdır.</span>
             </div>
             <div class="step">
-              <b>5. Kanıt</b>
-              <span>WAL event, previous_hash ve event_hash ile zincire eklenir.</span>
+              <b>5. Kayıtlı kanıt</b>
+              <span>İmzalar ve hash bağlantıları tamlığı veya DB commit sırasını kanıtlamaz.</span>
             </div>
           </div>
 
@@ -432,29 +428,29 @@
           <div class="decision-grid">
             <div class="decision allow">
               <strong>ALLOW</strong>
-              <small>Karar evidence commit sonrası PostgreSQL adapter üzerinden execution.</small>
+              <small>İzinli statement iletilir; tüm protokol byte’ları için yürütme-permit garantisi yoktur.</small>
             </div>
             <div class="decision approval">
-              <strong>APPROVAL_REQUIRED</strong>
-              <small>İlk istek çalışmaz. Bekleyen approval oluşur ve aynı bağlamla retry gerekir.</small>
+              <strong>REQUIRE_APPROVAL</strong>
+              <small>İfade bekler. HTTP’de onaydan sonra aynı bağlam ve approval_id ile retry gerekir.</small>
             </div>
             <div class="decision block">
               <strong>BLOCK</strong>
-              <small>SQL PostgreSQL'e gönderilmez. Parser, policy veya fail-safe kaynaklı olabilir.</small>
+              <small>Yürütme reddedilir. Opak PG çağrıları özel ALLOW policy altında da en az onay ister.</small>
             </div>
           </div>
         </div>
 
         <div class="rail">
           <div class="section">
-            <h2>Korunan hedef</h2>
+            <h2>Veritabanı sınırı</h2>
             <div class="node allow">
-              <div class="label"><span class="dot"></span>Database adapter</div>
-              <p>Sadece izin verilen execution path PostgreSQL'e gider.</p>
+              <div class="label"><span class="dot"></span>PostgreSQL</div>
+              <p>PG Execute anında yeniden karar ve upstream permit kanalı bu sürümde yoktur.</p>
             </div>
             <div class="node allow">
-              <div class="label"><span class="dot"></span>Production PostgreSQL</div>
-              <p>Veri değişimi burada olur; protected write path'in AXIS'ten geçmesi gerekir.</p>
+              <div class="label"><span class="dot"></span>MySQL</div>
+              <p>Engine safety varsayılan açıktır; introspection hesabı gerekir. PREPARE yürütme yetkisi vermez.</p>
             </div>
           </div>
 
@@ -462,28 +458,28 @@
             <h2>Evidence katmanı</h2>
             <div class="node">
               <div class="label"><span class="dot"></span>Audit WAL</div>
-              <p>Security evidence için source of truth kabul edilir.</p>
+              <p>Kayıtlı olayların hash ve imza zinciri bütünlük kanıtıdır.</p>
             </div>
             <div class="node">
-              <div class="label"><span class="dot"></span>JSONL projection</div>
-              <p>Operatör kolaylığı sağlar; WAL'ın yerine geçmez.</p>
+              <div class="label"><span class="dot"></span>Türetilmiş görünüm</div>
+              <p>Türetilmiş index ve runtime logları WAL yerine kanıt sayılamaz.</p>
             </div>
             <div class="node">
-              <div class="label"><span class="dot"></span>Evidence export</div>
-              <p>Seçili event'leri verification metadata ile taşınabilir hale getirir.</p>
+              <div class="label"><span class="dot"></span>İmza doğrulaması</div>
+              <p>depth=full zincir, hash ve Ed25519 imzalarını denetler; varsayılan chain imza denetlemez.</p>
             </div>
           </div>
 
           <div class="section failure">
-            <h2>Hata modları</h2>
+            <h2>Bilinen sınırlar</h2>
             <p>Riskli durumda fail-closed davranış beklenir.</p>
             <div class="failure-list">
-              <div class="chip">Audit yazılamazsa protected execution durur.</div>
-              <div class="chip">Policy invalid ise başlangıç fail-fast olur.</div>
-              <div class="chip">Parser failure unsupported SQL'i allow etmez.</div>
-              <div class="chip">Approval store bozuksa unsafe resolve yapılmaz.</div>
-              <div class="chip">DB timeout execution state unknown olarak raporlanır.</div>
-              <div class="chip">Evidence commit failure sessiz başarı değildir.</div>
+              <div class="chip">HTTP /query: nitelenmemiş hedef onay ister.</div>
+              <div class="chip">Non-public search_path pgwire oturumunu kapatır.</div>
+              <div class="chip">8B-2: Execute yeniden kararı ve PG permit yok.</div>
+              <div class="chip">PgBouncer transaction modu doğrulanmadı.</div>
+              <div class="chip">nextval sequence tüketimi kabul edilmiş risk.</div>
+              <div class="chip">View gövdeleri ve temp namespace çözümü kanıtlanmış değildir.</div>
             </div>
           </div>
         </div>
@@ -491,20 +487,20 @@
 
       <section class="legend" aria-label="Harita notları">
         <div class="legend-item">
-          <b>Politika</b>
-          <span>Karar, identity tek başına değil SQL operation ve context üzerinden verilir.</span>
+          <b>Karar</b>
+          <span>ALLOW &lt; REQUIRE_APPROVAL &lt; BLOCK; PG köprüsü kararı gevşetmez.</span>
         </div>
         <div class="legend-item">
           <b>Onay</b>
-          <span>Onay execution değildir; approved retry exact-context kontrolünden geçer.</span>
+          <span>HTTP onayı SQL çalıştırmaz; aynı istek yeniden gönderilir.</span>
         </div>
         <div class="legend-item">
-          <b>Audit kanıtı</b>
-          <span>WAL, event_hash ve previous_hash ile doğrulanabilir evidence üretir.</span>
+          <b>Audit sınırı</b>
+          <span>Bütünlük tamlık değildir; kayıt kaybı sınırlarını inceleyin.</span>
         </div>
         <div class="legend-item">
-          <b>Limit</b>
-          <span>AXIS'ten kaçan doğrudan database write trafiği deployment sorumluluğudur.</span>
+          <b>Kaynak</b>
+          <span>GitHub: VARUX-TECH-LAB/AXIS · v0.2.0-preview sürüm notu.</span>
         </div>
       </section>
     </main>
