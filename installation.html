@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name="description" content="AXIS installation: prerequisites, clone, static checks, Docker Compose stack, direct cargo run, Control Plane frontend, ports and verification.">
+<meta name="description" content="Start with the repository’s disposable Linux preview, then review the mandatory enforce-mode catalog configuration.">
 <style>
 :root{
   --bg:#ffffff; --bg-sub:#f6f8fa; --bg-code:#0d1117; --bg-code-hd:#161b22;
@@ -156,20 +156,19 @@ td code{white-space:nowrap}
 </style>
 </head>
 <body>
-<div role="note" style="background:#fff7e0;color:#3a2e00;border-bottom:1px solid #e6c96b;padding:10px 16px;font:14px/1.45 system-ui,sans-serif;text-align:center"><strong>Outdated documentation.</strong> These pages describe internal pre-release builds (v0.4–v0.9) and are being rewritten. The current release is <strong>AXIS v0.1.3 developer preview</strong> (open source, AGPL-3.0, PostgreSQL &amp; MySQL). For accurate installation and usage, see the <a href="https://github.com/VARUX-TECH-LAB/AXIS#readme" style="color:#7a4b00">README</a> and <a href="https://github.com/VARUX-TECH-LAB/AXIS/tree/main/docs" style="color:#7a4b00">repository docs</a>.</div>
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="index.html">
       <span class="logo"><i></i></span>
       <span class="bn">VARUX AXIS</span>
-      <span class="bt">Deterministic PostgreSQL Write-Path Control</span>
+      <span class="bt">PostgreSQL &amp; MySQL Security Proxy</span>
     </a>
     <div class="searchwrap">
       <svg class="sic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
       <input id="search" type="search" placeholder="Search documentation&hellip;" autocomplete="off" aria-label="Search">
       <div class="spanel" id="spanel"></div>
     </div>
-    <span class="verchip">v0.6 &middot; Pilot Readiness</span>
+    <span class="verchip">v0.2.0-preview &middot; Developer Preview</span>
     <button class="burger" id="burger" aria-label="Toggle navigation">&#9776;</button>
   </div>
 </header>
@@ -197,13 +196,13 @@ td code{white-space:nowrap}
       <div class="sgroup">
         <div class="shead">Security</div>
         <a href="security-model.html">Security Model</a>
-        <a href="mtls-network.html">mTLS &amp; Network</a>
+        <a href="mtls-network.html">TLS &amp; Network</a>
         <a href="transactions.html">Transactions</a>
         <a href="security-review.html">Security Review</a>
       </div>
       <div class="sgroup">
         <div class="shead">Integration</div>
-        <a href="orm-extended-query.html">ORM &amp; Extended Query</a>
+        <a href="orm-extended-query.html">Drivers &amp; MySQL</a>
         <a href="native-pg-protocol.html">Native PG Wire Protocol</a>
         <a href="api-reference.html">API Reference</a>
         <a href="error-codes.html">Error Codes</a>
@@ -219,7 +218,7 @@ td code{white-space:nowrap}
         <div class="shead">Testing &amp; Adoption</div>
         <a href="testing-verification.html">Testing &amp; Verification</a>
         <a href="limitations.html">Limitations</a>
-        <a href="pilot.html">Pilot</a>
+        <a href="pilot.html">Developer Preview</a>
         <a href="faq.html">FAQ</a>
         <a href="glossary.html">Glossary</a>
         <a href="changelog.html">Changelog</a>
@@ -227,113 +226,34 @@ td code{white-space:nowrap}
     </nav>
     <div class="side-foot">
       VARUX Systems &middot; varuxcyber.com/axis<br>
-      Status: v0.6 &mdash; controlled demos, local review, non-production pilot
+      Status: v0.2.0-preview &mdash; Developer Preview, not production-ready
     </div>
   </aside>
 
   <main class="content" id="content">
-    AXIS Documentation / Getting Started / <strong>Installation</strong>
-    <h1>Installation</h1>
-<div class="statusline"><span class="badge b-st-impl">Docker Compose</span><span class="badge b-st-impl">Source build</span><span class="badge b-ver">Ports 6543 / 5432 / 3000</span></div>
-<p class="lead">AXIS runs as a Rust HTTP service in front of PostgreSQL. The recommended path is the bundled Docker Compose stack; a source build with <code>cargo run</code> is supported when PostgreSQL is already reachable.</p>
-
-<h2 id="prerequisites">Prerequisites</h2>
-<div class="tw"><table>
-  <thead><tr><th>Platform</th><th>Required</th></tr></thead>
-  <tbody>
-    <tr><td>Windows</td><td>Git &middot; Rust toolchain via <code>rustup</code> &middot; Docker Desktop (recommended, bundles PostgreSQL) &middot; Node.js LTS + npm (Control Plane)</td></tr>
-    <tr><td>Linux / macOS</td><td>Git &middot; Rust toolchain via <code>rustup</code> &middot; Docker and Docker Compose (recommended) &middot; Node.js LTS + npm (Control Plane)</td></tr>
-  </tbody>
-</table></div>
-<div class="cal cal-note">
-  <svg class="ci" viewBox="0 0 16 16" fill="#54aeff"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm.75 10.5h-1.5v-1.5h1.5v1.5zm0-3h-1.5V5h1.5v3.5z"/></svg>
-  <div><p>The reviewer package explicitly states: offline environments are not supported; restricted corporate networks (VPN, SSL inspection, firewalls) may fail the <strong>build phase</strong> before AXIS runs. Treat that as an environment/setup failure, not an enforcement failure.</p></div>
-</div>
-
-<h2 id="clone-and-check">Clone and static checks</h2>
-<div class="cb">
-  <div class="cb-h"><span class="cb-f">shell</span><button class="copybtn">Copy</button></div>
-  <pre><code>git clone &lt;repository-url&gt;
+AXIS Documentation / <strong>Installation</strong><h1>Installation</h1><div class="statusline"><span class="badge b-ver">v0.2.0-preview</span><span class="badge b-st-exp">Developer Preview</span></div><p class="lead">Start with the repository’s disposable Linux preview, then review the mandatory enforce-mode catalog configuration.</p><p>Sources: <a href="https://github.com/VARUX-TECH-LAB/AXIS/blob/v0.2.0-preview/README.md">README.md</a> · <a href="https://github.com/VARUX-TECH-LAB/AXIS/blob/v0.2.0-preview/docs/operations/PG_CATALOG_ACCOUNT.md">docs/operations/PG_CATALOG_ACCOUNT.md</a></p>
+<h2 id="prerequisites">Linux prerequisites</h2><p>The repository quick start requires Rust 1.95, Docker, Python 3, a C compiler, pkg-config, OpenSSL development files, and libclang. Run commands from the AXIS repository root. Windows is not verified by the release review.</p><p>Sources: <a href="https://github.com/VARUX-TECH-LAB/AXIS/blob/v0.2.0-preview/README.md">README.md</a> · <a href="https://github.com/VARUX-TECH-LAB/AXIS/blob/v0.2.0-preview/docs/technical/RELEASE_STATUS.md">docs/technical/RELEASE_STATUS.md</a></p>
+<h2 id="quickstart">Disposable PostgreSQL preview</h2><div class="cb"><div class="cb-h"><span class="cb-f">shell</span><button class="copybtn">Copy</button></div><pre><code>git clone https://github.com/VARUX-TECH-LAB/AXIS.git
 cd AXIS
-cargo fmt --check
-cargo check
-cargo test</code></pre>
-</div>
-
-<h2 id="docker-stack">Docker Compose stack (recommended)</h2>
-<div class="cb">
-  <div class="cb-h"><span class="cb-f">shell</span><button class="copybtn">Copy</button></div>
-  <pre><code>docker compose up --build</code></pre>
-</div>
-<div class="tw"><table>
-  <thead><tr><th>Component</th><th>Endpoint</th><th>Notes</th></tr></thead>
-  <tbody>
-    <tr><td>AXIS backend (<code>dbguard</code>)</td><td><code>http://localhost:6543</code></td><td>HTTP gate; <code>6544</code> is also mapped to the same backend for validation scripts that must avoid a stale local listener</td></tr>
-    <tr><td>PostgreSQL</td><td><code>localhost:5432</code></td><td>Database <code>prod_main</code>, demo credentials (<code>varux</code>/<code>varux</code>) &mdash; compose uses demo passwords only</td></tr>
-    <tr><td>Control Plane</td><td><code>http://localhost:3000</code></td><td>Optional Next.js surface, started separately</td></tr>
-  </tbody>
-</table></div>
-<p>Configuration is loaded from the process environment and a <code>.env</code> file through <code>dotenvy</code>. The compose file mounts <code>./policies</code> into <code>/app/policies</code>.</p>
-
-<h2 id="direct-run">Direct run (source)</h2>
-<p>PostgreSQL must already be reachable. Configuration comes from environment variables or <code>.env</code>.</p>
-<div class="cb">
-  <div class="cb-h"><span class="cb-f">shell</span><button class="copybtn">Copy</button></div>
-  <pre><code>cargo run</code></pre>
-</div>
-
-<h2 id="control-plane">Control Plane frontend (optional)</h2>
-<div class="cb">
-  <div class="cb-h"><span class="cb-f">shell</span><button class="copybtn">Copy</button></div>
-  <pre><code>cd control-plane
-npm install
-npm run build
-npm run dev</code></pre>
-</div>
-<p>The Control Plane reaches AXIS through a server-side proxy (<code>/api/axis/...</code>). If an operator token is configured, set it only in the Control Plane server environment &mdash; the browser must never receive or edit it.</p>
-
-<h2 id="verify">Verify the installation</h2>
-<div class="cb">
-  <div class="cb-h"><span class="cb-f">shell (Windows CMD)</span><button class="copybtn">Copy</button></div>
-  <pre><code>curl.exe http://localhost:6543/health
-curl.exe http://localhost:6543/runtime/stats
-curl.exe "http://localhost:6543/logs?limit=10"
-curl.exe http://localhost:6543/evidence/verify
-curl.exe http://localhost:3000/api/axis/health
-curl.exe "http://localhost:3000/api/axis/logs?limit=10"</code></pre>
-</div>
-<p>Health must report <code>status: ok</code>. For a deeper check, run the baseline suites (see <a href="testing-verification.html">Testing &amp; Verification</a>):</p>
-<div class="cb">
-  <div class="cb-h"><span class="cb-f">shell</span><button class="copybtn">Copy</button></div>
-  <pre><code>python axis_regression.py --base http://localhost:6543 --fail-fast
-python axis_gate_stress.py --base http://localhost:6543 --requests 1000 --concurrency 50 --approval-requests 50
-python axis_audit_restart_test.py --base http://localhost:6543
-python axis_chaos_test.py --base http://localhost:6543 --pool-requests 2000 --pool-concurrency 100</code></pre>
-</div>
-
-<h2 id="compose-variants">Compose variants</h2>
-<ul>
-  <li><strong>Production-like profile</strong> &mdash; <code>docker compose --env-file .env.production.local --profile production-like up --build -d postgres dbguard-production-like</code>; publishes <code>http://localhost:6545</code>; demonstrates fail-fast config and operator auth behavior. It does not replace secret management, TLS termination, backups or monitoring.</li>
-  <li><strong>Enterprise compose</strong> &mdash; <code>docker compose -f docker-compose.enterprise.yml up --build</code>; AXIS at <code>http://127.0.0.1:65431</code>; PostgreSQL is internal-only (must not publish host port 5432); boundary check via <code>python scripts/enterprise_boundary_check.py</code> &rarr; <code>AXIS ENTERPRISE BOUNDARY CHECK: PASS</code>.</li>
-  <li><strong>Reviewer stack</strong> &mdash; <code>docker compose -f demo/docker-compose.reviewer.yml up --build</code>; uses <code>AXIS :65430</code> and PostgreSQL <code>:54320</code> to avoid conflicts with the main stack.</li>
-</ul>
-<p>See <a href="deployment.html">Deployment</a> for topology details and the enterprise boundary.</p>
-
-<h2 id="configuration">Configuration</h2>
-<p>All environment variables, defaults and validation rules are documented on the <a href="configuration.html">Configuration</a> page. Invalid configuration values fail startup rather than degrading silently.</p>
-
-<h2 id="next">Next steps</h2>
-<ul>
-  <li><a href="getting-started.html">Getting Started</a> &mdash; run the first ALLOW / BLOCK / REQUIRE_APPROVAL queries</li>
-  <li><a href="configuration.html">Configuration</a> &mdash; environment variables and defaults</li>
-  <li><a href="architecture.html">Architecture</a> &mdash; what you just installed</li>
-</ul>
-    <nav class="pn">
-      <a class="pn-prev" href="getting-started.html"><span class="pn-lab">Previous</span><span class="pn-t">Getting Started</span></a>
+git checkout v0.2.0-preview
+python3 scripts/preview.py up
+python3 scripts/preview.py smoke
+python3 scripts/preview.py down</code></pre></div><p>The helper starts PostgreSQL 16 with synthetic data. HTTP listens on <code>127.0.0.1:16543</code>; pgwire listens on <code>127.0.0.1:16546</code>. It does not start MySQL. Random local secrets and audit files are stored under <code>~/.cache/axis-preview</code> and remain after <code>down</code>. The local authentication and TLS settings are for review.</p><p>Sources: <a href="https://github.com/VARUX-TECH-LAB/AXIS/blob/v0.2.0-preview/README.md">README.md</a> · <a href="https://github.com/VARUX-TECH-LAB/AXIS/releases/tag/v0.2.0-preview">v0.2.0-preview release notes</a></p>
+<h2 id="catalog-account">Enforce requires a catalog-only account</h2><p>Upgrade requirement: AXIS refuses startup in enforce mode without <code>AXIS_PG_CATALOG_URL</code>. Use a dedicated introspection login rather than the application writer account. The following values are placeholders, not credentials.</p><div class="cb"><div class="cb-h"><span class="cb-f">shell</span><button class="copybtn">Copy</button></div><pre><code>export AXIS_PG_CATALOG_URL=&#x27;host=db.internal port=5432 dbname=app user=axis_catalog connect_timeout=2&#x27;
+# Supply the password through a libpq passfile/service or deployment secret.
+export AXIS_PG_CATALOG_READ_TTL_SECONDS=300
+export AXIS_PG_CATALOG_STATEMENT_BUDGET_MS=500
+export AXIS_PG_CATALOG_BREAKER_FAILURE_THRESHOLD=3
+export AXIS_PG_CATALOG_BREAKER_COOLDOWN_SECONDS=30</code></pre></div><div class="cb"><div class="cb-h"><span class="cb-f">sql</span><button class="copybtn">Copy</button></div><pre><code>CREATE ROLE axis_catalog LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+  NOINHERIT NOREPLICATION NOBYPASSRLS;
+GRANT CONNECT ON DATABASE app TO axis_catalog;
+-- No privileges on application tables.</code></pre></div><p>Create the role as database owner and configure authentication through deployment secrets. Default PostgreSQL pg_catalog read and function EXECUTE privileges suffice; hardened installations may need explicit grants for the fixed resolver queries. No application-table SELECT, DML, DDL, or role membership is required.</p><p>Sources: <a href="https://github.com/VARUX-TECH-LAB/AXIS/blob/v0.2.0-preview/docs/operations/PG_CATALOG_ACCOUNT.md">docs/operations/PG_CATALOG_ACCOUNT.md</a> · <a href="https://github.com/VARUX-TECH-LAB/AXIS/blob/v0.2.0-preview/docs/technical/phase8/PHASE8B1C_REPORT.md">docs/technical/phase8/PHASE8B1C_REPORT.md</a></p>
+<h2 id="build">Build the runtime</h2><div class="cb"><div class="cb-h"><span class="cb-f">shell</span><button class="copybtn">Copy</button></div><pre><code>cargo build --locked --release --bin varux-db-guard</code></pre></div><p>A successful build does not configure or validate a deployment. For MySQL startup, see <a href="orm-extended-query.html#mysql">MySQL protocol</a>.</p><p>Sources: <a href="https://github.com/VARUX-TECH-LAB/AXIS/blob/v0.2.0-preview/README.md">README.md</a></p>
+<nav class="pn">
+<a class="pn-prev" href="getting-started.html"><span class="pn-lab">Previous</span><span class="pn-t">Getting Started</span></a>
 <a class="pn-next" href="configuration.html"><span class="pn-lab">Next</span><span class="pn-t">Configuration</span></a>
-
-    </nav>
-  </main>
+</nav>
+</main>
 
   <aside class="toc-col">
     <nav class="toc" id="toc" aria-label="On this page"></nav>
@@ -347,37 +267,7 @@ python axis_chaos_test.py --base http://localhost:6543 --pool-requests 2000 --po
 </footer>
 
 <script>
-var SEARCH_INDEX=[
-{f:"index.html",t:"Overview",s:"AXIS is a deterministic control layer for PostgreSQL write paths. Decisions ALLOW/BLOCK/REQUIRE_APPROVAL, status summary, mTLS implemented, v0.6 pilot readiness.",k:"axis overview what is not deterministic write path control allow block require approval v0.6 pilot status mtls"},
-{f:"getting-started.html",t:"Getting Started",s:"Five-minute evaluation: start the stack, health check, first safe read, blocked delete, approval flow, control plane.",k:"getting started quickstart docker compose health query curl demo first steps"},
-{f:"installation.html",t:"Installation",s:"Prerequisites, clone, static checks, Docker Compose stack, direct cargo run, Control Plane frontend, ports.",k:"installation install docker compose cargo rust node npm prerequisites ports 6543"},
-{f:"configuration.html",t:"Configuration",s:"Environment variables and defaults: core, runtime hardening, DB pool, rate limits, audit, evidence signing, operator auth, TLS, pgwire.",k:"configuration environment variables env defaults AXIS_ runtime profile operator token rate limit timeout policy manifest audit wal signing tls pgwire"},
-{f:"architecture.html",t:"Architecture",s:"Components, gate, policy engine, approval store, audit WAL, DB adapter, control plane boundary, trust boundaries, read/write split.",k:"architecture components gate control plane adapter session store trust boundary read write split"},
-{f:"request-lifecycle.html",t:"Request Lifecycle",s:"Exact request flow: validation, parse, classification, risk signals, policy evaluation, evidence, decision. Prepared statement branch.",k:"request lifecycle flow query validation parse classify policy evidence decision allow block approval prepared execute"},
-{f:"sql-classification.html",t:"SQL Classification",s:"Classification contract v1.0: QueryType Read/Write/Unknown, mandatory write patterns, risk signals, fail-closed ambiguity rules.",k:"sql classification classifier querytype read write unknown risk signals contract ctas select into copy program volatile classifier override"},
-{f:"policy-engine.html",t:"Policy Engine",s:"Policy format, defaults, rules, manifest SHA-256 startup, validate, diff, dry-run, candidates, activation, rollback, operator token.",k:"policy engine manifest sha256 validate diff dry-run activate rollback candidate operator token defaults write block ddl approval policy_version"},
-{f:"approval-workflow.html",t:"Approval Workflow",s:"Approval lifecycle, PENDING to resolved states, immutability, explicit retry model, race protection, idempotency design, TTL.",k:"approval workflow resolve approve reject pending approval_id retry immutable race idempotency ttl NOT_EXECUTED"},
-{f:"audit-evidence.html",t:"Audit & Evidence",s:"Audit WAL, JSONL projection, event_hash and previous_hash chain, restart continuity, verification, Evidence Bundle V1, derived index.",k:"audit evidence wal jsonl hash chain event_hash previous_hash verify bundle export canonical tamper restart continuity index"},
-{f:"operating-modes.html",t:"Operating Modes",s:"shadow, approval_first, enforce, emergency bypass; mode semantics and dry-run preview behavior.",k:"operating modes shadow approval_first enforce emergency bypass observe dry run mode OPERATING_MODE"},
-{f:"security-model.html",t:"Security Model",s:"Deterministic enforcement, fail-safe defaults, durable evidence, approval boundaries, bypass control, threat model, trust boundaries, known gaps.",k:"security model deterministic fail-safe fail-closed durable evidence bypass control threat model trust boundary non-goals gaps"},
-{f:"mtls-network.html",t:"mTLS & Network",s:"mTLS implemented 2026-08: client-to-AXIS and AXIS-to-backend, negative matrix 18/18, TLS configuration, upstream mTLS, pg_hba baseline, network topology, secrets redaction.",k:"mtls tls network transport pg_hba client cert upstream ca bundle redaction secret hygiene topology ssl implemented 18/18"},
-{f:"transactions.html",t:"Transactions",s:"Rollback plus explicit retry, no open transactions during approval, savepoint recovery, execution unknown, native transaction state machine.",k:"transactions rollback retry savepoint execution_state unknown state machine idle in transaction poisoned safety rollback multi statement"},
-{f:"orm-extended-query.html",t:"ORM & Extended Query",s:"SQLAlchemy adapter, driver matrix psycopg3 asyncpg Prisma pgJDBC, JDBC batch enabled with bounded size (Hibernate 6), COPY rejection, extended query roadmap EQ0-EQ5.",k:"orm sqlalchemy psycopg asyncpg prisma jdbc driver matrix extended query bind execute parse batch pipelining prepared copy hibernate"},
-{f:"native-pg-protocol.html",t:"Native PG Wire Protocol",s:"Simple Query lab POC results, protocol boundaries, error response contract, cancel request RFC-032 details, mTLS on wire path, JDBC batch, red lines, production gates.",k:"native pg wire protocol simple query poc psql errorresponse sqlstate cancel request backendkeydata 57014 red lines 6544 pgwire mtls batch"},
-{f:"api-reference.html",t:"API Reference",s:"All HTTP endpoints: /query, /approvals, /audit, /policy lifecycle, /evidence, /runtime. Example payloads and outcomes.",k:"api reference endpoints query approvals audit policy validate diff dry run activate rollback evidence verify runtime health logs curl"},
-{f:"error-codes.html",t:"Error Codes",s:"Full error code registry by category: request, sql, policy, approval, audit, audit_index, database, auth, runtime, evidence, internal.",k:"error codes registry sql policy approval audit database auth runtime evidence severity safe_to_retry operator_action"},
-{f:"deployment.html",t:"Deployment",s:"Compose topologies, production-like profile, enterprise boundary, blocked topology, KMS/OIDC direction, native topologies A-F, PgBouncer.",k:"deployment topology compose profile enterprise boundary pgBouncer kms oidc multi-axis failover kubernetes sidecar gateway private network"},
-{f:"operations.html",t:"Operations",s:"Runbook: start stop, health, metrics, logs, audit recovery, approval recovery, PostgreSQL recovery, evidence export, secret hygiene.",k:"operations runbook health metrics logs recovery backup audit evidence export secrets volumes docker compose"},
-{f:"failure-recovery.html",t:"Failure & Recovery",s:"Failure mode matrix, fail-fast conditions, restart semantics, dispatch intent markers, emergency bypass procedure, reconciliation.",k:"failure recovery fail-fast fail-safe chaos restart recovery dispatch intent execution unknown emergency bypass reconciliation"},
-{f:"troubleshooting.html",t:"Troubleshooting",s:"Symptom to cause to verify to resolution: startup, connection, mTLS, policy, approval, audit, transaction and ORM problems.",k:"troubleshooting symptom cause resolution audit evidence invalid approval 401 policy checksum audit unwritable db down jdbc batch copy stale index"},
-{f:"testing-verification.html",t:"Testing & Verification",s:"Regression 31/31, chaos 10/10, stress, audit restart, real-driver 37 tests, JDBC batch, negative mTLS matrix 18/18, POC 65/65 14/14, evidence verification semantics.",k:"testing verification regression chaos stress real driver audit restart evidence verify smoke pytest cargo test full_hash mtls batch"},
-{f:"security-review.html",t:"Security Review",s:"Claims matrix, anti-claims, bypass boundary, attack checklist, reviewer package modes, feedback form, red flags.",k:"security review reviewer claims matrix anti-claims attack checklist bypass boundary no-run mode red flags"},
-{f:"limitations.html",t:"Limitations",s:"Honest boundaries: HTTP adapter model, direct bypass, wire protocol, bounded JDBC batch, COPY, prepared sessions, identity, HA, compliance.",k:"limitations not implemented out of scope direct bypass wire protocol bounded batch copy prepared identity rbac sso kms ledger compliance v0.6"},
-{f:"pilot.html",t:"Pilot",s:"Pilot goal, evaluation flow, pre-pilot requirements, scope, out of scope, success and failure criteria, benchmark philosophy.",k:"pilot checklist scope success criteria failure criteria benchmark latency non-production staging evidence"},
-{f:"faq.html",t:"FAQ",s:"Answers for developers, DBAs and security engineers: what, how, safety, evidence, ORM, errors, deployment, limits.",k:"faq questions answers what is axis how install connect orm evidence verify error direct bypass production ready"},
-{f:"glossary.html",t:"Glossary",s:"Terms: WAL, JSONL projection, hash chain, event_hash, previous_hash, approval, fail-safe, fail-closed, GUC, manifest, evidence.",k:"glossary terms definitions wal jsonl hash chain event_hash approval fail-safe fail-closed guc manifest evidence bundle"},
-{f:"changelog.html",t:"Changelog",s:"Milestones v0.4 to v1, 2026-08 mTLS and JDBC batch, native-PG RFC v1.1 and v1.2 changes, RFC-032 CancelRequest, classification contract v1.0.",k:"changelog version history v0.4 v0.5 v0.6 v0.8 v0.9 v1 mtls jdbc batch rfc v1.1 v1.2 cancelrequest contract changelog"}
-];
+var SEARCH_INDEX=[{"f": "installation.html", "t": "Installation", "s": "Start with the repository’s disposable Linux preview, then review the mandatory enforce-mode catalog configuration.", "k": "Installation Linux prerequisites Disposable PostgreSQL preview Enforce requires a catalog-only account Build the runtime"}, {"f": "getting-started.html", "t": "Getting Started", "s": "AXIS v0.2.0-preview is an experimental Developer Preview. Use disposable databases and synthetic data; it is not production-ready.", "k": "Getting Started Disposable PostgreSQL preview Enforce requires a catalog-only account What the smoke check exercises Continue the review"}, {"f": "index.html", "t": "Overview", "s": "AXIS v0.2.0-preview is an experimental Developer Preview. Use disposable databases and synthetic data; it is not production-ready.", "k": "Overview What AXIS includes Decision model Release identity Start here"}, {"f": "architecture.html", "t": "Architecture", "s": "Protocol-specific parsing and session handling feed shared AXIS policy and evidence components.", "k": "Architecture Runtime boundary One PG bridge into the shared engine Catalog and session evidence Protocol boundaries"}, {"f": "policy-engine.html", "t": "Policy & Decision Engine", "s": "One shared policy engine produces decisions; PG IR and catalog evidence impose a stricter decision floor.", "k": "Policy & Decision Engine Final PG decision Catalog resolver Opaque functions Dry-run Policy lifecycle"}, {"f": "sql-classification.html", "t": "SQL Classification", "s": "Classify syntax, extract effects, and retain uncertainty rather than treating a read-shaped statement as proof of safety.", "k": "SQL Classification PostgreSQL effect IR Data-modifying CTEs Names and dependencies Function classification"}, {"f": "request-lifecycle.html", "t": "Request Lifecycle", "s": "The execution decision includes policy, effect uncertainty, hard denies, and protocol context.", "k": "Request Lifecycle PG decision pipeline Approval retry Extended Query boundary Backend search_path"}, {"f": "native-pg-protocol.html", "t": "Native PG Wire Protocol", "s": "PG wire support includes Simple Query and Extended Query paths in the Developer Preview; the release still has explicit execution-boundary gaps.", "k": "Native PG Wire Protocol Implemented paths Session name resolution Prepared execution boundary Compatibility evidence Release limits"}, {"f": "orm-extended-query.html", "t": "Drivers, Extended Query & MySQL", "s": "PostgreSQL Extended Query and MySQL prepared statements are implemented paths with different execution and compatibility limits.", "k": "Drivers, Extended Query & MySQL PG Extended Query Driver verification boundaries MySQL protocol and startup MySQL PREPARE is not execution authority MySQL engine safety MySQL compatibility limits"}, {"f": "configuration.html", "t": "Configuration", "s": "Configure each protocol’s catalog evidence explicitly; a local preview profile is not a production deployment.", "k": "Configuration Enforce requires a catalog-only account PG catalog freshness MySQL introspection HTTP runtime guardrails"}, {"f": "approval-workflow.html", "t": "Approval Workflow", "s": "An approval is a reviewed authorization step; its handling depends on the protocol path.", "k": "Approval Workflow HTTP preview flow PG opaque functions MySQL hold and receipt MySQL SQL review privacy"}, {"f": "audit-evidence.html", "t": "Audit & Evidence", "s": "Signed, hash-linked evidence verifies recorded history within explicit durability and completeness limits.", "k": "Audit & Evidence Choose verification depth WAL and trace MySQL evidence privacy and loss What integrity does not prove"}, {"f": "limitations.html", "t": "Known Limitations", "s": "These boundaries apply to AXIS v0.2.0-preview (Developer Preview). Review them before interpreting compatibility or security results.", "k": "Known Limitations Published release boundaries PG semantic limits MySQL boundaries Evidence limits Verification scope"}, {"f": "changelog.html", "t": "Changelog", "s": "This site documents one release: v0.2.0-preview · Developer Preview.", "k": "Changelog v0.2.0-preview — 8 December 2026 Identity and scope Open boundaries"}, {"f": "deployment.html", "t": "Deployment", "s": "Deploy this preview only for disposable technical review with synthetic data.", "k": "Deployment Repository review environment Enforce requires a catalog-only account Separate MySQL lab Access boundary"}, {"f": "operations.html", "t": "Operations", "s": "Use runtime visibility for diagnosis and WAL verification for evidence review.", "k": "Operations HTTP visibility Prometheus authentication Catalog outage Decision trace"}, {"f": "failure-recovery.html", "t": "Failure & Recovery", "s": "Distinguish non-execution from unknown execution state before retrying a write.", "k": "Failure & Recovery Database timeout Catalog failure Audit and index failure MySQL transport boundary"}, {"f": "error-codes.html", "t": "Error Codes", "s": "Use the structured error and execution state together; a transport error alone is not proof that a write did not run.", "k": "Error Codes Structured error contract Selected HTTP error mappings PG IR approval reason"}, {"f": "operating-modes.html", "t": "Operating Modes", "s": "Operating mode and runtime profile are different configuration concepts; neither is a production-readiness label.", "k": "Operating Modes Documented policy modes Enforce startup Runtime profile"}, {"f": "mtls-network.html", "t": "TLS & Network Boundaries", "s": "The local preview’s authentication and TLS configuration is for technical review.", "k": "TLS & Network Boundaries Local endpoints Credential boundaries Bypass and verification scope Included software"}, {"f": "transactions.html", "t": "Transactions", "s": "Transaction semantics remain database- and protocol-specific.", "k": "Transactions PG prepared and transaction state MySQL engines and implicit commit Approval happens before execution Timeouts"}, {"f": "security-model.html", "t": "Security Model", "s": "Developer Preview security claims are bounded by protocol, catalog evidence and deployment access.", "k": "Security Model Decision boundary Catalog trust Outside the proxy Evidence and confidentiality Review the open boundaries"}, {"f": "security-review.html", "t": "Security Review", "s": "Use the source reports to assess specific controls and open findings; this release is not production-ready.", "k": "Security Review What to inspect Open PG findings MySQL review boundaries Review evidence without overclaiming"}, {"f": "testing-verification.html", "t": "Testing & Verification", "s": "Separate recorded source evidence from checks actually run during your review.", "k": "Testing & Verification Run the local review helper Build and static checks Evidence depth Recorded evidence and gaps"}, {"f": "pilot.html", "t": "Developer Preview Evaluation", "s": "Evaluate only against disposable databases and synthetic data; this page makes no pilot- or production-readiness claim.", "k": "Developer Preview Evaluation Evaluation scope Suggested review sequence End the local session"}, {"f": "troubleshooting.html", "t": "Troubleshooting", "s": "Diagnose missing evidence and configuration before changing a policy decision.", "k": "Troubleshooting Enforce fails to start A simple HTTP read requires approval pgwire closes after startup MySQL tap or metadata failure DB timeout or pool pressure Verification passed but signatures were not checked"}, {"f": "faq.html", "t": "FAQ", "s": "Answers are scoped to v0.2.0-preview · Developer Preview.", "k": "FAQ Is this production-ready? Does AXIS support MySQL and PG Extended Query? Does approval execute a query? Why is a catalog URL required? Does a valid audit chain prove every event was captured? What is the AXIS license?"}, {"f": "glossary.html", "t": "Glossary", "s": "Terms used in this Developer Preview documentation.", "k": "Glossary Decision terms Catalog terms Protocol and evidence terms"}, {"f": "api-reference.html", "t": "API Reference", "s": "Selected backend HTTP APIs for the Developer Preview; follow the linked contracts for request and response details.", "k": "API Reference Query and approval semantics Policy APIs Evidence and trace APIs Error handling"}, {"f": "docs.html", "t": "Documentation Guide", "s": "AXIS v0.2.0-preview is an experimental Developer Preview. Use disposable databases and synthetic data; it is not production-ready.", "k": "Documentation Guide AXIS v0.2.0-preview · Developer Preview Review scope Quick start Architecture Function and session boundaries PG and MySQL protocols Evidence Verification scope Known release limits Documentation index"}, {"f": "axis-map.html", "t": "AXIS Mimari Haritası", "s": "PG / MySQL, IR ve katalog sınırları", "k": "PG MySQL IR catalog approval mimari harita"}];
 (function(){
   var page=(location.pathname.split('/').pop()||'index.html');
   document.querySelectorAll('.sidenav a').forEach(function(a){
